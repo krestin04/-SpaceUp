@@ -2,7 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const counts = { family: 1, child: 0, adult: 0 };
 const prices = { family: 4000, child: 1000, adult: 500 };
-const names = { family: 'семейных', child: 'дополнительных детских', adult: 'дополнительных взрослых' };
+const names = { family: 'Семейный', child: 'Доп. детский', adult: 'Доп. взрослый' };
 const formatter = new Intl.NumberFormat('ru-RU');
 const amount = () => Object.keys(counts).reduce((sum, key) => sum + counts[key] * prices[key], 0);
 function update() {
@@ -35,7 +35,9 @@ $('#backDetails').addEventListener('click', () => show('details', 1));
 $('#details').addEventListener('submit', event => { event.preventDefault(); show('payment', 2); });
 $('#pay').addEventListener('click', () => {
   $('#successName').textContent = $('#details').elements.name.value.trim();
-  $('#successTickets').textContent = Object.keys(counts).filter(key => counts[key] > 0).map(key => `${counts[key]} ${names[key]}`).join(' · ');
+  $('#successTickets').textContent = Object.keys(counts).filter(key => counts[key] > 0).map(key => `${names[key]} × ${counts[key]}`).join(' · ');
+  $('#successTotal').textContent = formatter.format(amount()) + ' ₽';
+  $('.booking-layout').classList.add('ticket-issued');
   $('#checkout').hidden = true;
   $('#success').hidden = false;
   $('#success').focus({ preventScroll: true });
@@ -45,6 +47,7 @@ $('#printTicket').addEventListener('click', () => window.print());
 $('#restart').addEventListener('click', () => {
   $('#details').reset();
   counts.family = 1; counts.child = 0; counts.adult = 0;
+  $('.booking-layout').classList.remove('ticket-issued');
   $('#success').hidden = true; $('#checkout').hidden = false;
   update(); show('selection', 0);
 });
